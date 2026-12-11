@@ -14,7 +14,7 @@ jobs:
       - name: Setup toolchain
         run: |
           export DEBIAN_FRONTEND=noninteractive
-          yes | bash tooling/setup-toolchain.sh
+           | bash tooling/setup-toolchain.sh
 
       - name: Build runtime
         run: |
