@@ -1,43 +1,43 @@
-姓名: 构建DSH Go安装包
+name: Build DSH Go APK
 
-在……之上:
-workflow_dispatch:
+on:
+  workflow_dispatch:
 
-招聘:
-建立:
-连续的: ubuntu-22.04
+jobs:
+  build:
+    runs-on: ubuntu-22.04
 
-步骤:
-      - 姓名: 结账
-uses: 操作/结帐@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - 姓名: 设置工具链
-跑: |
-export DEBIAN_FRONTEND=非交替式
+      - name: Setup toolchain
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
           # 注入国内 Flutter 镜像环境变量
-导出flutter_STORAGE_BASE_URL=https://storage.flutter-io.cn
-导出pub_HOSTED_URL=https://pub.flutter-io.cn
+          export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
+          export PUB_HOSTED_URL=https://pub.flutter-io.cn
           
           # 把脚本里可能写死的下载链接强行替换掉
-          sed -i 's|https://storage.googleapis.com|https://storage.flutter-io.cn|g'tooling/setup-toolchain.sh||true
-          sed -i 's|https://github.com|https://ghproxy.net/https://github.com|g'tooling/setup-toolchain.sh||true
-          sed -i 's|https://services.gradle.org|https://mirrors.cloud.tencent.com/gradle|g'tooling/setup-toolchain.sh||true
+          sed -i 's|https://storage.googleapis.com|https://storage.flutter-io.cn|g' tooling/setup-toolchain.sh || true
+          sed -i 's|https://github.com|https://ghproxy.net/https://github.com|g' tooling/setup-toolchain.sh || true
+          sed -i 's|https://services.gradle.org|https://mirrors.cloud.tencent.com/gradle|g' tooling/setup-toolchain.sh || true
           
           # 如果失败，自动重试一次
-bash工具/setup-toolchain.sh||bash工具/setup-toolchain.sh
+          bash tooling/setup-toolchain.sh || bash tooling/setup-toolchain.sh
 
-      - 姓名: 生成运行时
-跑: |
-源工具/env.sh
-bash运行时/build-runtime.sh arm64-v8a
+      - name: Build runtime
+        run: |
+          source tooling/env.sh
+          bash runtime/build-runtime.sh arm64-v8a
 
-      - 姓名: 构建安装包
-跑: |
-源工具/env.sh
-DSH_BETA_TOKEN_FILE=bash工具/build-apk.sh-f arm64-keep-daemon
+      - name: Build APK
+        run: |
+          source tooling/env.sh
+          DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --keep-daemon
 
-      - 姓名: 上传安装包
-uses: 操作/上载工件@v4
-和……一起:
-姓名: dsh-go-arm64-apk
-路径: app/build/app/outputs/flutter-apk/*.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-go-arm64-apk
+          path: app/build/app/outputs/flutter-apk/*.apk
