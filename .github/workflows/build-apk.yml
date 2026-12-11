@@ -1,3 +1,4 @@
+
 name: Build DSH Go APK
 
 on:
@@ -14,8 +15,8 @@ jobs:
       - name: Setup toolchain
         run: |
           export DEBIAN_FRONTEND=noninteractive
-           | bash tooling/setup-toolchain.sh
-
+          bash tooling/setup-toolchain.sh || bash tooling/setup-toolchain.sh
+          
       - name: Build runtime
         run: |
           source tooling/env.sh
